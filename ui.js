@@ -69,3 +69,13 @@ document.querySelector(".carousel-btn.left").addEventListener("click", () => {
 document.querySelector(".carousel-btn.right").addEventListener("click", () => {
   carousel.scrollBy({ left: cardScrollWidth(), behavior: "smooth" });
 });
+
+// Publication TL;DR toggles
+document.querySelectorAll(".pub-tldr-btn").forEach((btn) => {
+  const panel = document.getElementById(btn.getAttribute("aria-controls"));
+  btn.addEventListener("click", () => {
+    const open = btn.getAttribute("aria-expanded") === "true";
+    btn.setAttribute("aria-expanded", String(!open));
+    panel.hidden = open;
+  });
+});

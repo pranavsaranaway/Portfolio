@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="styles.css">
     <script type="text/javascript" src= "darkmode.js" defer></script>
     <script type="text/javascript" src= "ui.js" defer></script>
+    <script type="text/javascript" src="babygpt.js" defer></script>
 </head>
 <body>
     <nav class = "navbar">
@@ -21,6 +22,7 @@
             <li><a href="#experience">experience</a></li>
             <li><a href="#publications">publications</a></li>
             <li><a href="#projects">projects</a></li>
+            <li><a href="#demo">demos</a></li>
             <li><a href="images/Pranav_Saran_Resume.pdf" target="_blank">resume</a></li>
             <button id ="theme-switch" class="theme-switch">
                 <svg           xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Zm0-80q88 0 158-48.5T740-375q-20 5-40 8t-40 3q-123 0-209.5-86.5T364-660q0-20 3-40t8-40q-78 32-126.5 102T200-480q0 116 82 198t198 82Zm-10-270Z"/></svg>
@@ -36,7 +38,7 @@
                 <h3 class="education">CSE & Applied Math @ New York University</h3>
                 <h3 class="education">ps6026@nyu.edu</h3>
                 <p>I'm a current junior who's super interested in machine learning engineering/research, especially in the field of NLP!</p>
-                <p>Outside of academics and the career world, I enjoy climibing, speedrunning, exploring, and eating!</p>
+                <p>Outside of academics and the career world, I enjoy climibing, speedrunning, exploring, and cooking!</p>
               </div>
               <img src="images/profile.jpeg" alt="Pranav's photo" class="about-image" />
             </div>
@@ -155,7 +157,25 @@
                 </p>
                 <p class="pub-venue"><em>AACL Student Research Workshop</em>, 2025</p>
                 <div class="pub-links">
+                  <button type="button" class="pub-btn pub-tldr-btn" aria-expanded="false" aria-controls="tldr-konkani">TL;DR</button>
                   <a href="https://arxiv.org/abs/2506.02005" class="pub-btn" target ="_blank">ARXIV</a>
+                </div>
+
+                <div id="tldr-konkani" class="pub-tldr" hidden>
+                  <div class="pub-stats">
+                    <div class="pub-stat"><span class="pub-stat-num">12 / 144</span><span class="pub-stat-label">mBERT attention heads pruned</span></div>
+                    <div class="pub-stat"><span class="pub-stat-num">82% → 83%</span><span class="pub-stat-label">idiom accuracy after pruning</span></div>
+                    <div class="pub-stat"><span class="pub-stat-num">88% → 78%</span><span class="pub-stat-label">metaphor accuracy after pruning</span></div>
+                  </div>
+                  <ul class="pub-summary">
+                    <li>Built the first metaphor-annotated dataset for Konkani, a low-resource language, verified by native speakers.</li>
+                    <li>Fine-tuned mBERT + BiLSTM for idiom and metaphor classification, then pruned the attention heads that matter least, ranked by gradient-based importance.</li>
+                    <li>Idiom detection held up under pruning, but metaphor detection didn't: it relies on heads spread across many more layers.</li>
+                  </ul>
+                  <figure class="pub-figure">
+                    <img src="images/papers/konkani-head-importance.png" alt="Two heatmaps of attention head importance across mBERT's 12 layers and 12 heads, for idiom classification (left) and metaphor classification (right). Idiom importance concentrates in the early layers; metaphor importance is spread across layers." loading="lazy">
+                    <figcaption>Attention head importance by layer and head, for <strong>idiom</strong> (left) and <strong>metaphor</strong> (right) classification. Low-importance (yellow) heads are pruning candidates.</figcaption>
+                  </figure>
                 </div>
               </div>
             </div>
@@ -218,6 +238,7 @@
                     Implementation of core transformer architecture, including attention mechanisms and AdamW optimization, built entirely from scratch.
                   </p>
                   <div class="project-links">
+                    <a href="#demo" class="project-link">Try it</a>
                     <a href="https://github.com/pranavsaranaway/baby-gpt" target="_blank" class="project-link">GitHub</a>
                   </div>
                 </div>
@@ -251,6 +272,69 @@
               <button class="carousel-btn right">&#10095;</button>
             </div>
           </section>
+
+          <section id="demo" class="babygpt">
+            <h2>Try Baby GPT</h2>
+            <p class="babygpt-sub">
+              My from-scratch transformer, running live in your browser. Same tiny model, trained on two very different datasets.
+              It writes one character at a time; no server, no ML libraries, just a forward pass in plain JavaScript.
+            </p>
+
+            <div class="babygpt-picker">
+              <div id="babygpt-models" class="babygpt-models" role="group" aria-label="Training data"></div>
+              <p id="babygpt-model-blurb" class="babygpt-model-blurb"></p>
+            </div>
+
+            <div class="babygpt-card">
+              <div class="babygpt-controls">
+                <label for="babygpt-prompt" class="babygpt-label">Start it off with</label>
+                <textarea id="babygpt-prompt" rows="2" spellcheck="false">ROMEO:
+</textarea>
+                <div id="babygpt-presets" class="babygpt-presets"></div>
+                <div class="babygpt-row">
+                  <label for="babygpt-temp" class="babygpt-label">
+                    Temperature <span id="babygpt-temp-val">0.8</span>
+                  </label>
+                  <input type="range" id="babygpt-temp" min="0.3" max="1.5" step="0.1" value="0.8">
+                </div>
+                <button type="button" id="babygpt-run" class="project-link babygpt-run">Generate</button>
+                <p id="babygpt-status" class="babygpt-status" aria-live="polite">Loads when you scroll here (~1.2 MB per model).</p>
+
+                <div class="babygpt-topk-wrap">
+                  <p class="babygpt-label">What it's considering next</p>
+                  <div id="babygpt-topk" class="babygpt-topk"></div>
+                </div>
+              </div>
+
+              <pre id="babygpt-output" class="babygpt-output">Press Generate to watch it write.</pre>
+            </div>
+
+            <div class="babygpt-card attn-card">
+              <div class="babygpt-controls">
+                <h3 class="attn-title">Look inside: attention</h3>
+                <p class="attn-help">
+                  Each row is a character, and each column shows how much that character "looks at" an earlier one when the model
+                  predicts what comes next. Click a row or a letter to see where it looks.
+                </p>
+                <label for="attn-input" class="babygpt-label">Sentence</label>
+                <input id="attn-input" type="text" maxlength="48" spellcheck="false" value="To be, or not to be, that is the question">
+                <p class="babygpt-label">Layer &amp; head</p>
+                <div id="attn-heads" class="babygpt-presets" role="group" aria-label="Attention head"></div>
+                <p id="attn-desc" class="attn-desc" aria-live="polite"></p>
+              </div>
+
+              <div class="attn-view">
+                <div id="attn-strip" class="attn-strip" aria-label="Sentence, shaded by attention from the selected character"></div>
+                <div id="attn-grid" class="attn-grid" role="img" aria-label="Attention heatmap"></div>
+              </div>
+            </div>
+
+            <p class="babygpt-meta">
+              ~0.4M parameters · 2 layers · 2 attention heads · 256-char context ·
+              <a href="https://github.com/pranavsaranaway/baby-gpt" target="_blank" rel="noopener noreferrer">source</a>
+            </p>
+          </section>
+
           <footer class="site-footer">
             <div class="footer-content">
               <p>© 2028 Pranav Saran. All rights reserved.</p>

@@ -321,7 +321,9 @@ body {
   margin-top: 2.5rem;
   padding: 1.5rem;
   border-radius: 10px;
+  width: 100%;
   max-width: 900px;
+  box-sizing: border-box;
 }
 
 .venue-tag {
@@ -333,6 +335,8 @@ body {
   box-shadow: var(--shadow-deep);
   font-size: 0.9rem;
   white-space: nowrap;
+  flex: 0 0 70px;
+  text-align: center;
 }
 
 .pub-content {
@@ -432,11 +436,13 @@ body {
   width: 50%;
 }
 
-.timeline-item:nth-child(odd) {
+.timeline > .timeline-item:nth-child(odd),
+.timeline > :nth-child(odd) > .timeline-item {
   left: 0;
 }
 
-.timeline-item:nth-child(even) {
+.timeline > .timeline-item:nth-child(even),
+.timeline > :nth-child(even) > .timeline-item {
   left: 50%;
 }
 
@@ -464,11 +470,13 @@ body {
   z-index: 3;
 }
 
-.timeline-item:nth-child(odd)::before {
+.timeline > .timeline-item:nth-child(odd)::before,
+.timeline > :nth-child(odd) > .timeline-item::before {
   right: -12px;
 }
 
-.timeline-item:nth-child(even)::before {
+.timeline > .timeline-item:nth-child(even)::before,
+.timeline > :nth-child(even) > .timeline-item::before {
   left: -12px;
 }
 
@@ -583,6 +591,7 @@ body {
 .carousel {
   display: flex;
   flex-wrap: nowrap;
+  justify-content: flex-start; /* centering would push overflow off the unscrollable left edge */
   overflow-x: scroll;
   scroll-behavior: smooth;
   gap: 20px;
@@ -656,4 +665,23 @@ body {
 
 .footer-links a:hover {
   color: var(--color-white);
+}
+
+.timeline-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.timeline-link .timeline-item {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+
+
+.timeline-link:focus-visible {
+  outline: 2px solid #007bff;
+  outline-offset: 4px;
+  border-radius: 8px;
 }
